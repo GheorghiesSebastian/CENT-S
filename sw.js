@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION whenever you change any page so users get the update.
-const VERSION = 'practice-v2';
+const VERSION = 'practice-v3';
 const PAGES = ['./', 'index.html', 'maths.html', 'reasoning.html', 'physics.html',
   'chemistry.html', 'mock.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'pwa.js', 'privacy.html'];
 self.addEventListener('install', e => {
