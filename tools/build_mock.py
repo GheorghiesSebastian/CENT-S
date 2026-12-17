@@ -72,7 +72,7 @@ def scope_css(css, w):
 
 # ---------------------------------------------------------------- engine exports
 EXPORT = {
-    'maths': r"""{gen(n){N=n;topic='all';mode='exam';strict=false;return draw15().map(q=>({t:TP[q.t],hd:!!q.hd,q:q.q,v:q.v||'',o:q.o.map(x=>x.v),ci:q.o.findIndex(x=>x.c),x:a=>q.sol?`<div class="ex"><div class="bks"><b>Worked solution</b>${q.sol}</div></div>`:`<div class="ex"><b>What you need to know:</b> ${q.h[0]}<ol>${q.h.slice(1).map(s=>`<li>${s}</li>`).join('')}</ol><b>Answer:</b> ${q.e}</div>`}))},post(){}}""",
+    'maths': r"""{gen(n,challenge=false){N=n;topic='all';mode=challenge?'challenge':'exam';strict=false;return draw15().map(q=>({t:TP[q.t],challenge:!!q.challenge,concept:!!q.concept,family:q.family,hd:!!q.hd,q:q.q,v:q.v||'',o:q.o.map(x=>x.v),ci:q.o.findIndex(x=>x.c),x:a=>q.sol?`<div class="ex"><div class="bks"><b>Worked solution</b>${q.sol}</div></div>`:`<div class="ex"><b>What you need to know:</b> ${q.h[0]}<ol>${q.h.slice(1).map(s=>`<li>${s}</li>`).join('')}</ol><b>Answer:</b> ${q.e}</div>`}))},post(){}}""",
     'physics': r"""{gen(n){TSEL=-2;N=n;start();const U=q=>q.u?(q.u=='°'?'':' ')+q.u:'';return qs[0].map(q=>({t:TP[q.ni]?TP[q.ni].n:'',q:q.q,v:q.v||'',o:q.o.map(x=>fv(x.v)+U(q)),ci:q.o.findIndex(x=>x.c),x:a=>`<p class="ex">${q.e}</p><details class="xd"><summary>📘 Full explanation — every letter explained</summary><div class="hints">${XPL(q)}</div></details>`}))},post:el=>FR.run(el)}""",
     'chemistry': r"""{gen(n){start({mixed:true,n,mins:0,learn:false});const U=q=>q.u?(q.u=='°'?'':' ')+q.u:'';return qs[0].map(q=>({t:TP[q.ni]?TP[q.ni].n:'',q:q.q,v:q.v||'',o:q.o.map(x=>fv(x.v)+U(q)),ci:q.o.findIndex(x=>x.c),x:a=>{let h='';try{if(a!=null&&!q.o[a].c)h+=diagH(q,q.o[a].v);if(a==null||!q.o[a].c)h+=viz(q,a,true)}catch(e){}return h+`<p class="ex">${q.e}</p><details class="xd"><summary>📘 Full solution, step by step</summary><div class="hints">${mxSteps(q,99)}</div></details>`}}))},post:el=>FR.run(el)}""",
 }
@@ -89,6 +89,10 @@ for k in SUBJECTS:
     css = '\n'.join(re.findall(r'<style>(.*?)</style>', html, re.S))
     scoped_css.append(f'/* ===== {k} ===== */\n' + scope_css(css, f'.S-{k}'))
     js = re.findall(r'<script>(.*?)</script>', html, re.S)[0]
+    # Initialising a factory must not record a phantom practice test in history.
+    if k in ('maths', 'reasoning'):
+        js, removed = re.subn(r'^start\(\);$', '', js, flags=re.M)
+        assert removed == 1
     assert '</script' not in js
     factories.append(
         f'FACT.{k}=function(){{{SHADOW}return (function(){{\n{js}\n;return {EXPORT[k]}}})()}};')

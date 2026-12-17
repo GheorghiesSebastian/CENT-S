@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Full Mock Test: all subjects</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Multi-subject mock</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap">
 <style>
 /*SHELL_CSS*/
@@ -56,13 +56,13 @@ body{transition:background .3s}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1d2b36"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Test Practice"><script src="pwa.js"></script>
 </head><body><main>
-<div class="grid hd" style="margin-bottom:12px"><div class="pf"><div class="av"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="11" r="7" fill="#6d95d6"/><path d="M3 32c0-8 6-12 14-12s14 4 14 12z" fill="#3f6fc0"/></svg></div><input id="nm" value="Candidate" aria-label="Candidate name" maxlength="30"></div><h1>FULL MOCK TEST</h1><span></span></div>
+<div class="grid hd" style="margin-bottom:12px"><div class="pf"><div class="av"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="11" r="7" fill="#6d95d6"/><path d="M3 32c0-8 6-12 14-12s14 4 14 12z" fill="#3f6fc0"/></svg></div><input id="nm" value="Candidate" aria-label="Candidate name" maxlength="30"></div><h1>MULTI-SUBJECT MOCK</h1><span></span></div>
 
 <section id="setup" class="setup">
-<h2>Full mock test</h2>
-<p class="lead">Pick the subjects to include. Sections run one after another in the same order as the real CEnT-S, each with its own timer (2 minutes per question, as in the real test). You can move freely inside a section, but once you submit it you can't go back. Scoring follows the exam rules: +1 correct, −0.25 wrong, 0 blank.</p>
+<h2>Multi-subject mock</h2>
+<p class="lead">Pick the subjects to include. This mock covers four subjects. Each selected section has its own timer of two minutes per question. You can move freely inside a section, but once you submit it you can't go back. Scoring follows the exam rules: +1 correct, −0.25 wrong, 0 blank.</p>
 <div class="subs" id="subs"></div>
-<div class="sopt"><label><input type="checkbox" id="tmr" checked> Timed sections (2 min per question)</label><button type="button" id="off">Real exam layout</button><button type="button" id="all">Select all</button></div>
+<div class="sopt"><label><input type="checkbox" id="tmr" checked> Timed sections (2 min per question)</label><label><input type="checkbox" id="challenge"> Challenge for maths and reasoning</label><button type="button" id="off">Reset section sizes</button><button type="button" id="all">Select all</button></div>
 <div class="sgo"><div class="tot" id="tot"></div><button class="pri" id="go">Start mock test ▸</button></div>
 <p class="snote">The real CEnT-S also has a Biology section (10 questions, 20 minutes). This app has no Biology question bank, so it is left out here.</p>
 <div class="hist" id="hist"></div>
@@ -102,8 +102,8 @@ const INFO={maths:{n:'Mathematics',i:'➗',d:15},reasoning:{n:'Reasoning on text
 const NQ=[5,10,15,20,30];
 const API={};function api(k){if(!API[k])API[k]=FACT[k]();return API[k]}
 const post=(k,el)=>{try{api(k).post(el)}catch(e){console.warn(e)}};
-let cfg={sel:{},n:{},timed:true};ORDER.forEach(k=>{cfg.sel[k]=true;cfg.n[k]=INFO[k].d});
-try{const c=JSON.parse(localStorage.getItem('cents-mock-settings')||'{}');ORDER.forEach(k=>{if(c.sel&&typeof c.sel[k]=='boolean')cfg.sel[k]=c.sel[k];if(c.n&&NQ.includes(c.n[k]))cfg.n[k]=c.n[k]});if(typeof c.timed=='boolean')cfg.timed=c.timed}catch(e){}
+let cfg={challenge:false,sel:{},n:{},timed:true};ORDER.forEach(k=>{cfg.sel[k]=true;cfg.n[k]=INFO[k].d});
+try{const c=JSON.parse(localStorage.getItem('cents-mock-settings')||'{}');ORDER.forEach(k=>{if(c.sel&&typeof c.sel[k]=='boolean')cfg.sel[k]=c.sel[k];if(c.n&&NQ.includes(c.n[k]))cfg.n[k]=c.n[k]});cfg.challenge=c.challenge===true;if(typeof c.timed=='boolean')cfg.timed=c.timed}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem('cents-mock-settings',JSON.stringify(cfg))}catch(e){}};
 let S=[],sec=0,qi=0,phase='setup',tm=null;
 const theme=k=>{document.body.className=k?'S-'+k:''};
@@ -113,18 +113,19 @@ function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';cle
 // ---------- setup ----------
 function renderSetup(){phase='setup';theme('');clearInterval(tm);
 $('subs').innerHTML=ORDER.map(k=>`<label class="sb S-${k}${cfg.sel[k]?' on':''}" data-k="${k}"><input type="checkbox" data-k="${k}"${cfg.sel[k]?' checked':''}><span class="ic">${INFO[k].i}</span><span class="nm">${INFO[k].n}</span><span class="q"><select data-k="${k}" aria-label="Questions in ${INFO[k].n}">${NQ.map(n=>`<option value="${n}"${n==cfg.n[k]?' selected':''}>${n} questions</option>`).join('')}</select></span><span class="mn">${cfg.timed?2*cfg.n[k]+' min':'no timer'}</span></label>`).join('');
-$('tmr').checked=cfg.timed;totals();renderHist();show('setup');$('go').disabled=false;$('go').textContent='Start mock test ▸'}
+$('challenge').checked=cfg.challenge;$('tmr').checked=cfg.timed;totals();renderHist();show('setup');$('go').disabled=false;$('go').textContent='Start mock test ▸'}
 function totals(){const ks=ORDER.filter(k=>cfg.sel[k]),q=ks.reduce((a,k)=>a+cfg.n[k],0);
 $('tot').innerHTML=ks.length?`<b>${ks.length}</b> section${ks.length>1?'s':''} · <b>${q}</b> questions · ${cfg.timed?`<b>${2*q}</b> minutes`:'no timer'}`:'Select at least one subject.';$('go').disabled=!ks.length}
 $('subs').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.type=='checkbox')cfg.sel[k]=e.target.checked;else cfg.n[k]=+e.target.value;saveCfg();const l=e.target.closest('.sb');l.classList.toggle('on',cfg.sel[k]);l.querySelector('.mn').textContent=cfg.timed?2*cfg.n[k]+' min':'no timer';totals()});
+$('challenge').onchange=e=>{cfg.challenge=e.target.checked;saveCfg()};
 $('tmr').onchange=e=>{cfg.timed=e.target.checked;saveCfg();renderSetup()};
-$('off').onclick=()=>{ORDER.forEach(k=>{cfg.sel[k]=true;cfg.n[k]=INFO[k].d});cfg.timed=true;saveCfg();renderSetup()};
+$('off').onclick=()=>{ORDER.forEach(k=>{cfg.sel[k]=true;cfg.n[k]=INFO[k].d});cfg.timed=true;cfg.challenge=false;saveCfg();renderSetup()};
 $('all').onclick=()=>{ORDER.forEach(k=>cfg.sel[k]=true);saveCfg();renderSetup()};
 function getHist(){try{const h=JSON.parse(localStorage.getItem('cents-mock-history')||'[]');return Array.isArray(h)?h:[]}catch(e){return[]}}
-function renderHist(){const h=getHist().slice(-6).reverse();$('hist').innerHTML=h.length?'<h3>Your recent mock tests</h3>'+h.map(r=>`<div class="hrow"><span class="d">${new Date(r.d).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span><b>${fmt(r.sc)} / ${r.tot}</b>${(r.per||[]).map(p=>`<i>${INFO[p.k]?INFO[p.k].i:''} ${p.c}/${p.n}</i>`).join('')}</div>`).join(''):''}
+function renderHist(){const h=getHist().slice(-6).reverse();$('hist').innerHTML=h.length?'<h3>Your recent mock tests</h3>'+h.map(r=>`<div class="hrow"><span class="d">${new Date(r.d).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span><b>${r.challenge?'Challenge · ':''}${fmt(r.sc)} / ${r.tot}</b>${(r.per||[]).map(p=>`<i>${INFO[p.k]?INFO[p.k].i:''} ${p.c}/${p.n}</i>`).join('')}</div>`).join(''):''}
 
 $('go').onclick=()=>{const ks=ORDER.filter(k=>cfg.sel[k]);if(!ks.length)return;$('go').disabled=true;$('go').textContent='Preparing questions…';
-setTimeout(()=>{S=[];const bad=[];for(const k of ks){try{const qs=api(k).gen(cfg.n[k]).filter(q=>q&&q.o&&q.ci>=0);if(!qs.length)throw new Error('no questions');S.push({k,name:INFO[k].n,qs,ans:Array(qs.length).fill(null),tsp:Array(qs.length).fill(0),mins:cfg.timed?2*qs.length:0,left:2*qs.length*60})}catch(e){console.error(k,e);bad.push(INFO[k].n)}}
+setTimeout(()=>{S=[];const bad=[];for(const k of ks){try{const qs=api(k).gen(cfg.n[k],cfg.challenge).filter(q=>q&&q.o&&q.ci>=0);if(qs.length!==cfg.n[k])throw new Error('incomplete section');S.push({k,name:INFO[k].n+((cfg.challenge&&qs[0].challenge)?' · Challenge':''),qs,ans:Array(qs.length).fill(null),tsp:Array(qs.length).fill(0),mins:cfg.timed?2*qs.length:0,left:2*qs.length*60})}catch(e){console.error(k,e);bad.push(INFO[k].n)}}
 if(bad.length)toast('Could not load: '+bad.join(', '));if(!S.length){renderSetup();return}sec=0;showBreak()},30)};
 
 // ---------- section break ----------
@@ -155,7 +156,7 @@ addEventListener('keydown',e=>{if(phase!='test'||document.querySelector('dialog[
 // ---------- results ----------
 function finish(){phase='res';clearInterval(tm);theme('');
 const st=S.map(s=>{const c=s.qs.filter((q,i)=>s.ans[i]===q.ci).length,b=s.ans.filter(x=>x==null).length,w=s.qs.length-c-b;return{c,w,b,n:s.qs.length,sc:c-.25*w,t:s.tsp.reduce((a,x)=>a+x,0),tm:s.mins*60}}),T=st.reduce((a,x)=>({c:a.c+x.c,w:a.w+x.w,b:a.b+x.b,n:a.n+x.n,sc:a.sc+x.sc,t:a.t+x.t,tm:a.tm+x.tm}),{c:0,w:0,b:0,n:0,sc:0,t:0,tm:0});
-try{const h=getHist();h.push({d:Date.now(),sc:T.sc,tot:T.n,per:S.map((s,i)=>({k:s.k,c:st[i].c,n:st[i].n}))});localStorage.setItem('cents-mock-history',JSON.stringify(h.slice(-30)))}catch(e){}
+try{const h=getHist();h.push({challenge:cfg.challenge&&S.some(s=>s.qs[0].challenge),d:Date.now(),sc:T.sc,tot:T.n,per:S.map((s,i)=>({k:s.k,c:st[i].c,n:st[i].n}))});localStorage.setItem('cents-mock-history',JSON.stringify(h.slice(-30)))}catch(e){}
 const r=$('res');r.className='';
 r.innerHTML=`<div class="rh"><div><h2>Mock test results</h2><p class="big">${fmt(T.sc)}<small>/${T.n}</small></p></div><div class="rb"><button class="hbtn sm" id="rnew" style="margin:0">⚙ New mock test</button><a class="pri" href="index.html">All subjects</a></div></div>
 <p class="sco">Exam-style score <b>${fmt(T.sc)}</b> / ${T.n} &nbsp;·&nbsp; ${T.c} correct (+1), ${T.w} wrong (−0.25 each), ${T.b} blank (0) &nbsp;·&nbsp; ${Math.round(100*T.c/T.n)} % correct<br>Time used ${mm(T.t)}${T.tm?' of '+mm(T.tm):''}</p>
